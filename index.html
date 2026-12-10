@@ -3675,7 +3675,7 @@ function jsonResponse_(obj) {
       }
     }
 
-    async function syncWithGoogleSheets(mode = 'MERGE', silent = false) {
+   async function syncWithGoogleSheets(mode = 'MERGE', silent = false) {
       const cfg = db.gsheetConfig || {};
       const url = (cfg.webAppUrl || '').trim();
       const storeId = (cfg.storeId || 'STORE-01').trim().toUpperCase();
@@ -3691,7 +3691,7 @@ function jsonResponse_(obj) {
 
       try {
         if (mode === 'PULL' || mode === 'MERGE' || mode === 'SMART') {
-          const pullUrl = `${url}${url.includes('?') ? '&' : '?'}action=PULL&storeId=${encodeURIComponent(storeId)}`;
+          const pullUrl = `${url}${url.includes('?') ? '&' : '?'}action=PULL&storeId=${encodeURIComponent(storeId)}&_t=${Date.now()}`;
           const res = await fetch(pullUrl, { method: 'GET' });
           const data = await res.json();
           if (data && data.ok && data.found && data.payload) {
@@ -3712,20 +3712,54 @@ function jsonResponse_(obj) {
           const payload = {
             categories: db.categories,
             items: db.items,
-            history: db.history
+            history: Array.isArray(db.history) ? db.history.slice(0, 100) : []
           };
-          await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'PUSH',
-              storeId,
-              updatedAt: new Date().toLocaleString('id-ID'),
-              updatedBy: `${db.activeUser.id} (${db.activeUser.name})`,
-              payload
-            })
+          const postBody = JSON.stringify({
+            action: 'PUSH',
+            storeId,
+            updatedAt: new Date().toLocaleString('id-ID'),
+            updatedBy: `${db.activeUser.id} (${db.activeUser.name})`,
+            payload
           });
+
+          let pushSucceeded = false;
+          try {
+            const postRes = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: postBody
+            });
+            if (postRes.ok) {
+              const postJson = await postRes.json().catch(() => ({ ok: true }));
+              if (postJson && postJson.ok !== false) {
+                pushSucceeded = true;
+              }
+            }
+          } catch (corsErr) {
+            await fetch(url, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: postBody
+            });
+            pushSucceeded = true;
+          }
+
+          if (!pushSucceeded) {
+            throw new Error('PUSH_FAILED');
+          }
         }
+
+        db.gsheetConfig.lastSync = new Date().toLocaleString('id-ID');
+        saveDatabase();
+        refreshAllUI();
+        if (!silent) showToast(`Sinkronisasi ${mode} (${storeId}) berhasil!`);
+      } catch (err) {
+        if (!silent) showToast('Gagal terhubung ke Google Sheets. Cek URL & koneksi internet.');
+      } finally {
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
+      }
+    }
 
         db.gsheetConfig.lastSync = new Date().toLocaleString('id-ID');
         saveDatabase();
