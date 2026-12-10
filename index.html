@@ -3850,7 +3850,7 @@ function jsonResponse_(obj) {
         saveDatabase();
         refreshAllUI();
         if (!silent) showToast(`Sinkronisasi ${mode} (${storeId}) berhasil!`);
-      } catch (err) {
+       catch (err) {
         if (!silent) showToast('Gagal terhubung ke Google Sheets. Cek URL & koneksi internet.');
       } finally {
         if (syncIcon) syncIcon.classList.remove('animate-spin');
