@@ -204,9 +204,9 @@
       </div>
 
       <!-- Category Filter Pills -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-        <div id="category-pills" class="flex items-center gap-2"></div>
-        <button onclick="openAddCategoryModal()" class="shrink-0 px-3 py-1.5 rounded-full border border-dashed border-[#006241] text-[#006241] text-xs font-bold hover:bg-[#D4E9E2]/50">
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <div id="category-pills" class="flex items-center gap-2 shrink-0"></div>
+        <button type="button" onclick="openAddCategoryModal()" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-dashed border-[#006241] text-[#006241] text-xs font-bold hover:bg-[#D4E9E2]/50 bg-white">
           + Kategori
         </button>
       </div>
@@ -1981,9 +1981,9 @@
     function renderCategoryPills() {
       const container = document.getElementById('category-pills');
       const pills = [{ id: 'ALL', name: 'Semua' }, ...db.categories];
-      container.innerHTML = pills.map(cat => {
+container.innerHTML = pills.map(cat => {
         const active = cat.id === selectedCategoryId;
-        return `<button onclick="selectCategory('${cat.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+        return `<button type="button" onclick="selectCategory('${cat.id}')" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
           active
             ? 'bg-[#006241] text-white shadow-xs'
             : 'bg-white text-[#1E3932] border border-[#1E3932]/15 hover:bg-[#D4E9E2]/40'
