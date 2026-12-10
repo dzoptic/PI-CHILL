@@ -521,43 +521,6 @@
         </div>
         <div id="settings-category-list" class="space-y-2"></div>
       </div>
-
-      <!-- Web App Installable Bundle (GitHub Pages) -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#1E3932]/10 space-y-3">
-        <div class="flex items-center gap-3">
-          <div class="w-16 h-14 rounded-2xl bg-white border border-gray-200 shadow-xs flex items-center justify-center p-1.5 overflow-hidden shrink-0">
-            <img
-              id="settings-logo-preview"
-              src="./PI_Chill_logo.svg"
-              onerror="this.onerror=null; this.src=getFallbackLogoSvgDataUrl();"
-              alt="Logo PI-Chill"
-              class="w-full h-full object-contain"
-            />
-          </div>
-          <div>
-            <h3 class="font-extrabold text-sm text-[#1E3932]">Paket Install Web App (GitHub Pages)</h3>
-            <p class="text-xs text-gray-500 mt-0.5">Sertakan <span class="font-mono font-bold text-[#006241]">PI_Chill_logo.svg</span> sejajar dengan <span class="font-mono font-bold">index.html</span> agar vector asli tampil 100% identik.</p>
-          </div>
-        </div>
-
-        <p class="text-[11px] text-gray-500">
-          Unduh file pendukung PWA di bawah ini (otomatis merender <span class="font-mono font-bold">PI_Chill_logo.svg</span> menjadi ikon PNG) lalu unggah ke repositori GitHub Pages kamu:
-        </p>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="downloadPWAIconPNG(192)" class="py-2 px-3 rounded-xl bg-[#D4E9E2]/60 hover:bg-[#D4E9E2] text-[#006241] text-xs font-bold">
-            Unduh icon-192.png
-          </button>
-          <button type="button" onclick="downloadPWAIconPNG(512)" class="py-2 px-3 rounded-xl bg-[#D4E9E2]/60 hover:bg-[#D4E9E2] text-[#006241] text-xs font-bold">
-            Unduh icon-512.png
-          </button>
-          <button type="button" onclick="downloadPWAManifestFile()" class="py-2 px-3 rounded-xl bg-[#1E3932] hover:bg-[#006241] text-white text-xs font-bold">
-            Unduh manifest.json
-          </button>
-          <button type="button" onclick="downloadPWAServiceWorkerFile()" class="py-2 px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#1E3932] text-xs font-bold">
-            Unduh sw.js
-          </button>
-        </div>
-      </div>
     </main>
 
     <!-- Bottom Navigation -->
@@ -1603,15 +1566,6 @@
       const appleEl = document.getElementById('dynamic-apple-icon');
       if (favEl) favEl.href = icon192;
       if (appleEl) appleEl.href = icon192;
-    }
-
-    async function downloadPWAIconPNG(size = 512) {
-      const dataUrl = await renderLogoToSquarePngDataUrl(size);
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = `icon-${size}.png`;
-      a.click();
-      showToast(`File icon-${size}.png diunduh`);
     }
 
     /**
@@ -2832,7 +2786,7 @@
       if (!item) return;
       const draft = getDraftForInboundItem(item);
       draft.ratio = Number(ratioVal) || 1;
-      onBatchInboundQtyChange(itemId, draft.qty);
+      onBatchInboundQtyChange(item.id, draft.qty);
     }
 
     function onBatchInboundExpChange(itemId, dateVal) {
@@ -3866,7 +3820,7 @@ function jsonResponse_(obj) {
     }
 
     /**
-     * 12B. CAMERA BARCODE / SKU SCANNER & GITHUB PAGES PWA FILES
+     * 12B. CAMERA BARCODE / SKU SCANNER
      */
     let activeScannerStream = null;
     let scannerRafId = null;
@@ -3945,82 +3899,6 @@ function jsonResponse_(obj) {
         renderItemsList();
         showToast(`Menampilkan hasil pencarian untuk "${code}"`);
       }
-    }
-
-    function downloadPWAManifestFile() {
-      const manifestObj = {
-        name: 'PI-Chill | Cycle Count & Stock Opname',
-        short_name: 'PI-Chill',
-        description: 'Offline-First Cycle Count, Batch Inbound & Stock Opname PWA',
-        start_url: './index.html',
-        display: 'standalone',
-        background_color: '#FFFFFF',
-        theme_color: '#006241',
-        icons: [
-          {
-            src: './icon-192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any maskable'
-          },
-          {
-            src: './icon-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'manifest.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('File manifest.json diunduh (pastikan ikut unduh icon-192.png & icon-512.png)');
-    }
-
-    function downloadPWAServiceWorkerFile() {
-      const swContent = `const CACHE_NAME = 'pichill-pwa-cache-v5';
-const ASSETS = ['./', './index.html', './PI_Chill_logo.svg', './manifest.json', './icon-192.png', './icon-512.png'];
-
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS).catch(() => {}))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request).then(response => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        return response;
-      }).catch(() => cached);
-    })
-  );
-});`;
-      const blob = new Blob([swContent], { type: 'application/javascript' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'sw.js';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('File sw.js diunduh');
     }
 
     /**
@@ -4327,4 +4205,3 @@ self.addEventListener('fetch', event => {
   </script>
 </body>
 </html>
-```
