@@ -4220,8 +4220,6 @@ function jsonResponse_(obj) {
       manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(fallbackManifest));
     }
 
-    ensureInstallableManifest();
-
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
     }
