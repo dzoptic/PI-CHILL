@@ -115,7 +115,7 @@
   <div id="app-shell" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto bg-[#F2F0EB] pb-24">
 
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-[#1E3932] text-white px-3.5 py-2.5 shadow-md">
+    <header id="app-header" class="sticky top-0 z-30 bg-[#1E3932] text-white px-3.5 py-2.5 shadow-md">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="bg-white px-2.5 py-1 rounded-xl shadow-xs flex items-center justify-center shrink-0">
@@ -131,7 +131,7 @@
             <div class="flex items-center gap-1.5">
               <span id="license-badge" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 whitespace-nowrap">FREE</span>
             </div>
-            <p id="active-user-label" class="text-[11px] text-[#D4E9E2] truncate mt-0.5">Beno • ••••5678</p>
+            <p id="active-user-label" class="text-[11px] text-[#D4E9E2] truncate mt-0.5">Welcome, Partner</p>
           </div>
         </div>
 
@@ -203,15 +203,7 @@
         </button>
       </div>
 
-      <!-- Category Filter Pills -->
-<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-        <div id="category-pills" class="flex items-center gap-2 shrink-0"></div>
-        <button type="button" onclick="openAddCategoryModal()" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-dashed border-[#006241] text-[#006241] text-xs font-bold hover:bg-[#D4E9E2]/50 bg-white">
-          + Kategori
-        </button>
-      </div>
-
-      <!-- Schedule & Count Status Filter Pills -->
+      <!-- Schedule & Count Status Filter Pills (Scrolls normally to keep sticky bar compact) -->
       <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         <div class="flex items-center gap-1.5 shrink-0">
           <button onclick="setScheduleFilter('ALL')" id="sched-pill-ALL" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#1E3932] text-white">Semua</button>
@@ -227,18 +219,27 @@
         </div>
       </div>
 
-      <!-- Search, Barcode Scanner & Add Item -->
-      <div class="flex gap-2">
-        <div class="relative flex-1">
-          <input id="search-item-input" oninput="debouncedRenderItemsList()" type="text" placeholder="Cari SKU atau nama item..." class="w-full pl-9 pr-10 py-2.5 rounded-xl bg-white border border-[#1E3932]/15 text-sm focus:outline-none focus:border-[#006241]" />
-          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <button type="button" onclick="openBarcodeScannerModal()" class="absolute right-2 top-1.5 p-1.5 rounded-lg bg-[#D4E9E2]/70 hover:bg-[#D4E9E2] text-[#006241]" title="Scan Barcode Kamera">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 8v8m4-8v8m4-8v8"/></svg>
+      <!-- Compact Sticky Bar: Category Switcher + Search & Add Item -->
+      <div class="sticky-filter-bar sticky top-[52px] z-20 -mx-4 px-4 py-2 bg-[#F2F0EB]/95 backdrop-blur-xs border-b border-[#1E3932]/10 space-y-2 shadow-[0_2px_6px_rgba(30,57,50,0.05)]">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div id="category-pills" class="flex items-center gap-1.5 shrink-0"></div>
+          <button type="button" onclick="openAddCategoryModal()" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full border border-dashed border-[#006241] text-[#006241] text-[11px] font-bold hover:bg-[#D4E9E2]/50 bg-white">
+            + Kategori
           </button>
         </div>
-        <button onclick="openAddItemModal()" class="px-4 py-2.5 rounded-xl bg-[#1E3932] text-white text-xs font-bold shadow-sm hover:bg-[#006241] transition shrink-0">
-          + Item
-        </button>
+
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <input id="search-item-input" oninput="debouncedRenderItemsList()" type="text" placeholder="Cari SKU atau nama item..." class="w-full pl-8 pr-9 py-2 rounded-xl bg-white border border-[#1E3932]/15 text-xs sm:text-sm focus:outline-none focus:border-[#006241]" />
+            <svg class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <button type="button" onclick="openBarcodeScannerModal()" class="absolute right-1.5 top-1 p-1 rounded-lg bg-[#D4E9E2]/70 hover:bg-[#D4E9E2] text-[#006241]" title="Scan Barcode Kamera">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 8v8m4-8v8m4-8v8"/></svg>
+            </button>
+          </div>
+          <button onclick="openAddItemModal()" class="px-3.5 py-2 rounded-xl bg-[#1E3932] text-white text-xs font-bold shadow-xs hover:bg-[#006241] transition shrink-0">
+            + Item
+          </button>
+        </div>
       </div>
 
       <div id="items-list" class="space-y-2.5"></div>
@@ -302,16 +303,18 @@
           </div>
         </div>
 
-        <div id="inbound-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div class="sticky-filter-bar sticky top-[52px] z-20 -mx-4 px-4 py-2 bg-[#F2F0EB]/95 backdrop-blur-xs border-b border-[#1E3932]/10 space-y-2 shadow-[0_2px_6px_rgba(30,57,50,0.05)]">
+          <div id="inbound-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-        <div class="flex gap-2">
-          <div class="relative flex-1">
-            <input id="inbound-search-input" oninput="debouncedRenderBatchInboundList()" type="text" placeholder="Cari SKU atau nama item datang..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#1E3932]/15 text-sm focus:outline-none focus:border-[#006241]" />
-            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <input id="inbound-search-input" oninput="debouncedRenderBatchInboundList()" type="text" placeholder="Cari SKU atau nama item datang..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-[#1E3932]/15 text-xs sm:text-sm focus:outline-none focus:border-[#006241]" />
+              <svg class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <button id="btn-filter-inbound-filled" onclick="toggleInboundFilledOnly()" class="px-3 py-2 rounded-xl bg-white border border-[#1E3932]/15 text-xs font-bold text-[#1E3932] shrink-0">
+              Diisi Saja
+            </button>
           </div>
-          <button id="btn-filter-inbound-filled" onclick="toggleInboundFilledOnly()" class="px-3 py-2.5 rounded-xl bg-white border border-[#1E3932]/15 text-xs font-bold text-[#1E3932] shrink-0">
-            Diisi Saja
-          </button>
         </div>
 
         <div id="batch-inbound-list" class="space-y-2.5"></div>
@@ -345,11 +348,13 @@
           </div>
         </div>
 
-        <div id="waste-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div class="sticky-filter-bar sticky top-[52px] z-20 -mx-4 px-4 py-2 bg-[#F2F0EB]/95 backdrop-blur-xs border-b border-red-200/80 space-y-2 shadow-[0_2px_6px_rgba(30,57,50,0.05)]">
+          <div id="waste-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-        <div class="relative">
-          <input id="waste-search-input" oninput="debouncedRenderBatchWasteList()" type="text" placeholder="Cari SKU atau nama item rusak/expired..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-red-200/80 text-sm focus:outline-none focus:border-red-600" />
-          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <div class="relative">
+            <input id="waste-search-input" oninput="debouncedRenderBatchWasteList()" type="text" placeholder="Cari SKU atau nama item rusak/expired..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-red-200/80 text-xs sm:text-sm focus:outline-none focus:border-red-600" />
+            <svg class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
         </div>
 
         <div id="batch-waste-list" class="space-y-2.5"></div>
@@ -380,11 +385,13 @@
           </div>
         </div>
 
-        <div id="transfer-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div class="sticky-filter-bar sticky top-[52px] z-20 -mx-4 px-4 py-2 bg-[#F2F0EB]/95 backdrop-blur-xs border-b border-amber-200 space-y-2 shadow-[0_2px_6px_rgba(30,57,50,0.05)]">
+          <div id="transfer-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-        <div class="relative">
-          <input id="transfer-search-input" oninput="debouncedRenderBatchTransferList()" type="text" placeholder="Cari SKU atau nama item yang dioper..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-amber-200 text-sm focus:outline-none focus:border-amber-700" />
-          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <div class="relative">
+            <input id="transfer-search-input" oninput="debouncedRenderBatchTransferList()" type="text" placeholder="Cari SKU atau nama item yang dioper..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-amber-200 text-xs sm:text-sm focus:outline-none focus:border-amber-700" />
+            <svg class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
         </div>
 
         <div id="batch-transfer-list" class="space-y-2.5"></div>
@@ -1948,6 +1955,7 @@
       document.getElementById('pin-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       refreshAllUI();
+      requestAnimationFrame(syncStickyOffsets);
     }
 
     function lockApp() {
@@ -2039,11 +2047,11 @@
         renderHistoryList();
       }
       if (tabName === 'settings') renderSettings();
+      requestAnimationFrame(syncStickyOffsets);
     }
 
     function refreshAllUI() {
-      const userHint = db.activeUser.pinHint || maskPinForDisplay(db.activeUser.id);
-      document.getElementById('active-user-label').textContent = `${db.activeUser.name} • ${userHint}`;
+      document.getElementById('active-user-label').textContent = `Welcome, ${db.activeUser.name}`;
       applyBrandingToUIAndHead();
       updateLicenseBadge();
       updateGSheetHeaderBadge();
@@ -2154,7 +2162,7 @@
       const pills = [{ id: 'ALL', name: 'Semua' }, ...db.categories];
 container.innerHTML = pills.map(cat => {
         const active = cat.id === selectedCategoryId;
-        return `<button type="button" onclick="selectCategory('${cat.id}')" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+        return `<button type="button" onclick="selectCategory('${cat.id}')" class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-bold transition ${
           active
             ? 'bg-[#006241] text-white shadow-xs'
             : 'bg-white text-[#1E3932] border border-[#1E3932]/15 hover:bg-[#D4E9E2]/40'
@@ -2849,7 +2857,7 @@ container.innerHTML = pills.map(cat => {
       const pills = [{ id: 'ALL', name: 'Semua' }, ...db.categories];
       container.innerHTML = pills.map(cat => {
         const active = cat.id === inboundCategoryFilter;
-        return `<button onclick="selectInboundCategory('${cat.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+        return `<button onclick="selectInboundCategory('${cat.id}')" class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-bold transition ${
           active
             ? 'bg-[#006241] text-white shadow-xs'
             : 'bg-white text-[#1E3932] border border-[#1E3932]/15 hover:bg-[#D4E9E2]/40'
@@ -2867,12 +2875,24 @@ container.innerHTML = pills.map(cat => {
       inboundFilledOnly = !inboundFilledOnly;
       const btn = document.getElementById('btn-filter-inbound-filled');
       if (inboundFilledOnly) {
-        btn.className = 'px-3 py-2.5 rounded-xl bg-[#006241] text-white text-xs font-bold shrink-0';
+        btn.className = 'px-3 py-2 rounded-xl bg-[#006241] text-white text-xs font-bold shrink-0';
       } else {
-        btn.className = 'px-3 py-2.5 rounded-xl bg-white border border-[#1E3932]/15 text-xs font-bold text-[#1E3932] shrink-0';
+        btn.className = 'px-3 py-2 rounded-xl bg-white border border-[#1E3932]/15 text-xs font-bold text-[#1E3932] shrink-0';
       }
       renderBatchInboundList();
     }
+
+    function syncStickyOffsets() {
+      const headerEl = document.getElementById('app-header');
+      if (!headerEl) return;
+      const h = headerEl.offsetHeight;
+      if (h > 0) {
+        document.querySelectorAll('.sticky-filter-bar').forEach(el => {
+          el.style.top = `${h}px`;
+        });
+      }
+    }
+    window.addEventListener('resize', syncStickyOffsets);
 
     function getDraftForInboundItem(item) {
       if (!batchInboundDraft[item.id]) {
@@ -3151,7 +3171,7 @@ container.innerHTML = pills.map(cat => {
       const pills = [{ id: 'ALL', name: 'Semua' }, ...db.categories];
       container.innerHTML = pills.map(cat => {
         const active = cat.id === wasteCategoryFilter;
-        return `<button onclick="wasteCategoryFilter='${cat.id}'; renderWasteCategoryPills(); renderBatchWasteList();" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+        return `<button onclick="wasteCategoryFilter='${cat.id}'; renderWasteCategoryPills(); renderBatchWasteList();" class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-bold transition ${
           active ? 'bg-red-600 text-white shadow-xs' : 'bg-white text-[#1E3932] border border-red-200 hover:bg-red-50'
         }">${cat.name}</button>`;
       }).join('');
@@ -3327,7 +3347,7 @@ container.innerHTML = pills.map(cat => {
       const pills = [{ id: 'ALL', name: 'Semua' }, ...db.categories];
       container.innerHTML = pills.map(cat => {
         const active = cat.id === transferCategoryFilter;
-        return `<button onclick="transferCategoryFilter='${cat.id}'; renderTransferCategoryPills(); renderBatchTransferList();" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+        return `<button onclick="transferCategoryFilter='${cat.id}'; renderTransferCategoryPills(); renderBatchTransferList();" class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-bold transition ${
           active ? 'bg-amber-700 text-white shadow-xs' : 'bg-white text-[#1E3932] border border-amber-200 hover:bg-amber-50'
         }">${cat.name}</button>`;
       }).join('');
