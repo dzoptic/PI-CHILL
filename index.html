@@ -259,47 +259,136 @@
       </div>
     </main>
 
-    <!-- ==================== TAB 1B: BATCH INBOUND (BARANG MASUK) ==================== -->
-    <main id="tab-inbound" class="hidden flex-1 px-4 pt-4 space-y-4 animate-fade-in">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#1E3932]/10">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-[#006241]">Penerimaan Stok Sekaligus</span>
-            <h2 id="batch-inbound-summary" class="text-lg font-extrabold text-[#1E3932]">0 Item Diisi Inbound</h2>
-          </div>
-          <button onclick="saveAllBatchInbound()" class="px-3.5 py-2.5 rounded-xl bg-[#006241] hover:bg-[#00754A] text-white text-xs font-bold shadow-sm transition active:scale-95 shrink-0">
-            Simpan Semua
-          </button>
-        </div>
-
-        <div class="mt-3 pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <div class="flex items-center gap-1.5">
-            <span class="font-bold text-gray-500">Mode Simpan:</span>
-            <select id="batch-inbound-mode" class="bg-[#F2F0EB] border border-[#1E3932]/15 rounded-lg px-2 py-1 font-bold text-[#1E3932]">
-              <option value="ADD">+ Tambah ke Inbound Ada</option>
-              <option value="SET">= Ganti Total Inbound</option>
-            </select>
-          </div>
-          <div class="flex items-center gap-3">
-            <button onclick="clearBatchInboundDraft()" class="text-amber-700 font-bold hover:underline">Bersihkan Form</button>
-            <button onclick="resetAllRecordedInbound()" class="text-red-600 font-bold hover:underline">Reset Inbound Hari Ini</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="inbound-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
-
-      <div class="flex gap-2">
-        <div class="relative flex-1">
-          <input id="inbound-search-input" oninput="debouncedRenderBatchInboundList()" type="text" placeholder="Cari SKU atau nama item datang..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#1E3932]/15 text-sm focus:outline-none focus:border-[#006241]" />
-          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        </div>
-        <button id="btn-filter-inbound-filled" onclick="toggleInboundFilledOnly()" class="px-3 py-2.5 rounded-xl bg-white border border-[#1E3932]/15 text-xs font-bold text-[#1E3932] shrink-0">
-          Diisi Saja
+    <!-- ==================== TAB 1B: MUTASI STOK (INBOUND / WASTE / TRANSFER OUT) ==================== -->
+    <main id="tab-inbound" class="hidden flex-1 px-4 pt-4 space-y-3.5 animate-fade-in">
+      <!-- 3 Sub-Tabs Selector -->
+      <div class="bg-white p-1.5 rounded-2xl shadow-xs border border-[#1E3932]/10 grid grid-cols-3 gap-1.5">
+        <button type="button" id="mutasi-subtab-INBOUND" onclick="switchMutasiSubtab('INBOUND')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-[#006241] text-white shadow-xs transition">
+          + Inbound
+        </button>
+        <button type="button" id="mutasi-subtab-WASTE" onclick="switchMutasiSubtab('WASTE')" class="py-2 px-2 rounded-xl text-xs font-bold text-red-700 hover:bg-red-50 transition">
+          Waste
+        </button>
+        <button type="button" id="mutasi-subtab-TRANSFER" onclick="switchMutasiSubtab('TRANSFER')" class="py-2 px-2 rounded-xl text-xs font-bold text-amber-800 hover:bg-amber-50 transition">
+          Oper Cabang
         </button>
       </div>
 
-      <div id="batch-inbound-list" class="space-y-2.5"></div>
+      <!-- SUB-VIEW A: BATCH INBOUND -->
+      <div id="mutasi-view-INBOUND" class="space-y-3.5">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#1E3932]/10">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#006241]">Penerimaan Stok Sekaligus</span>
+              <h2 id="batch-inbound-summary" class="text-lg font-extrabold text-[#1E3932]">0 Item Diisi Inbound</h2>
+            </div>
+            <button onclick="saveAllBatchInbound()" class="px-3.5 py-2.5 rounded-xl bg-[#006241] hover:bg-[#00754A] text-white text-xs font-bold shadow-sm transition active:scale-95 shrink-0">
+              Simpan Semua
+            </button>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-gray-500">Mode Simpan:</span>
+              <select id="batch-inbound-mode" class="bg-[#F2F0EB] border border-[#1E3932]/15 rounded-lg px-2 py-1 font-bold text-[#1E3932]">
+                <option value="ADD">+ Tambah ke Inbound Ada</option>
+                <option value="SET">= Ganti Total Inbound</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="clearBatchInboundDraft()" class="text-amber-700 font-bold hover:underline">Bersihkan Form</button>
+              <button onclick="resetAllRecordedInbound()" class="text-red-600 font-bold hover:underline">Reset Inbound Hari Ini</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="inbound-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <input id="inbound-search-input" oninput="debouncedRenderBatchInboundList()" type="text" placeholder="Cari SKU atau nama item datang..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#1E3932]/15 text-sm focus:outline-none focus:border-[#006241]" />
+            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <button id="btn-filter-inbound-filled" onclick="toggleInboundFilledOnly()" class="px-3 py-2.5 rounded-xl bg-white border border-[#1E3932]/15 text-xs font-bold text-[#1E3932] shrink-0">
+            Diisi Saja
+          </button>
+        </div>
+
+        <div id="batch-inbound-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- SUB-VIEW B: BATCH WASTE (RUSAK / EXPIRED) -->
+      <div id="mutasi-view-WASTE" class="hidden space-y-3.5">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-red-200/80">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-red-700">Barang Rusak / Expired</span>
+              <h2 id="batch-waste-summary" class="text-lg font-extrabold text-[#1E3932]">0 Item Diisi Waste</h2>
+            </div>
+            <button onclick="saveAllBatchWaste()" class="px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition active:scale-95 shrink-0">
+              Simpan Waste
+            </button>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-gray-500">Mode:</span>
+              <select id="batch-waste-mode" class="bg-[#F2F0EB] border border-gray-200 rounded-lg px-2 py-1 font-bold text-[#1E3932]">
+                <option value="ADD">+ Tambah ke Waste Ada</option>
+                <option value="SET">= Ganti Total Waste</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="clearBatchWasteDraft()" class="text-amber-700 font-bold hover:underline">Bersihkan Form</button>
+              <button onclick="resetAllRecordedWaste()" class="text-red-600 font-bold hover:underline">Reset Waste Hari Ini</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="waste-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+
+        <div class="relative">
+          <input id="waste-search-input" oninput="debouncedRenderBatchWasteList()" type="text" placeholder="Cari SKU atau nama item rusak/expired..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-red-200/80 text-sm focus:outline-none focus:border-red-600" />
+          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+
+        <div id="batch-waste-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- SUB-VIEW C: TRANSFER OUT (OPER ANTAR CABANG / SISTER STORE) -->
+      <div id="mutasi-view-TRANSFER" class="hidden space-y-3.5">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Mutasi ke Sister Store</span>
+              <h2 id="batch-transfer-summary" class="text-lg font-extrabold text-[#1E3932]">0 Item Dioper</h2>
+            </div>
+            <button onclick="saveAllBatchTransfer()" class="px-3.5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-sm transition active:scale-95 shrink-0">
+              Simpan Oper
+            </button>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-gray-500 shrink-0">Cabang Tujuan:</span>
+              <input id="batch-transfer-global-dest" type="text" placeholder="Misal: SC3N / Ayani" class="w-full bg-[#F2F0EB] border border-amber-200 rounded-lg px-2 py-1 font-bold text-[#1E3932]" />
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+              <button onclick="clearBatchTransferDraft()" class="text-amber-700 font-bold hover:underline">Bersihkan Form</button>
+              <button onclick="resetAllRecordedTransfer()" class="text-red-600 font-bold hover:underline">Reset Oper Hari Ini</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="transfer-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+
+        <div class="relative">
+          <input id="transfer-search-input" oninput="debouncedRenderBatchTransferList()" type="text" placeholder="Cari SKU atau nama item yang dioper..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-amber-200 text-sm focus:outline-none focus:border-amber-700" />
+          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+
+        <div id="batch-transfer-list" class="space-y-2.5"></div>
+      </div>
     </main>
 
     <!-- ==================== TAB 2: HISTORY & CSV EXPORT ==================== -->
@@ -539,8 +628,8 @@
         <span class="text-[11px]">Hitung Stok</span>
       </button>
       <button onclick="switchTab('inbound')" id="nav-inbound" class="flex flex-col items-center gap-0.5 text-gray-400 font-medium relative">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-        <span class="text-[11px]">Inbound</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        <span class="text-[11px]">Mutasi Stok</span>
         <span id="nav-inbound-badge" class="hidden absolute -top-1 -right-2 bg-[#006241] text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
       </button>
       <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center gap-0.5 text-gray-400 font-medium">
@@ -559,12 +648,13 @@
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-fade-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between mb-3">
         <div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
             <span id="modal-item-category" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#D4E9E2] text-[#006241]">KATEGORI</span>
             <span id="modal-item-sku" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">SKU</span>
+            <span id="modal-active-session-badge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#1E3932] text-[#CBA258]">DAILY • OPENING</span>
           </div>
           <h3 id="modal-item-name" class="text-lg font-extrabold text-[#1E3932] mt-1">Nama Item</h3>
-          <p id="modal-item-meta" class="text-xs text-gray-500">Stok Awal: 0 | Inbound: 0</p>
+          <p id="modal-item-meta" class="text-xs text-gray-500">Awal: 0 | In: 0</p>
         </div>
         <div class="flex items-center gap-1.5">
           <button onclick="openEditCurrentItem()" class="p-2 rounded-xl bg-gray-100 text-gray-600 text-xs font-bold">Edit</button>
@@ -574,7 +664,7 @@
 
       <div id="modal-cycle-selector-box" class="hidden mb-3 bg-[#F2F0EB] p-2.5 rounded-2xl border border-[#1E3932]/10 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold text-[#1E3932]">Cycle Hitung Aktif:</span>
+          <span class="text-[11px] font-bold text-[#1E3932]">Cycle Hitung:</span>
           <div id="modal-cycle-buttons" class="flex gap-1"></div>
         </div>
 
@@ -586,33 +676,18 @@
         </div>
       </div>
 
-      <div id="modal-daily-shift-box" class="hidden mb-3 bg-[#F2F0EB] p-2 rounded-2xl flex items-center justify-between border border-[#1E3932]/10">
-        <span class="text-xs font-bold text-[#1E3932] pl-1">Shift Daily:</span>
-        <div class="flex gap-1.5">
-          <button type="button" id="modal-shift-OPENING" onclick="setModalDailyShift('OPENING')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#006241] text-white">Opening</button>
-          <button type="button" id="modal-shift-CLOSING" onclick="setModalDailyShift('CLOSING')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-[#1E3932] border border-gray-200">Closing</button>
+      <!-- Focused Unit Selector & Passive Stock Baseline Summary -->
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <div class="bg-[#F2F0EB] p-2.5 rounded-xl border border-[#1E3932]/10">
+          <label class="block text-[10px] font-bold text-gray-500 uppercase">Satuan Hitung (UOM)</label>
+          <select id="modal-uom-select" onchange="updateModalCalculation()" class="w-full bg-transparent font-extrabold text-xs text-[#1E3932] focus:outline-none mt-0.5"></select>
         </div>
-      </div>
-
-      <!-- UOM, Touch-Numpad Inbound & Touch-Numpad Waste -->
-      <div class="grid grid-cols-3 gap-2 mb-3">
-        <div class="bg-[#F2F0EB] p-2.5 rounded-xl">
-          <label class="block text-[10px] font-bold text-gray-500 uppercase">Satuan (UOM)</label>
-          <select id="modal-uom-select" onchange="updateModalCalculation()" class="w-full bg-transparent font-bold text-xs text-[#1E3932] focus:outline-none mt-0.5"></select>
-        </div>
-        <div id="modal-inbound-box" onclick="setNumpadTarget('INBOUND')" class="cursor-pointer bg-[#F2F0EB] p-2.5 rounded-xl border border-transparent transition">
+        <div class="bg-[#F2F0EB] p-2.5 rounded-xl border border-[#1E3932]/10 flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <label class="block text-[10px] font-bold text-gray-500 uppercase cursor-pointer">Inbound</label>
-            <span id="inbound-numpad-badge" class="hidden text-[8px] font-extrabold px-1 rounded bg-[#006241] text-white">NUM</span>
+            <span class="text-[10px] font-bold text-gray-500 uppercase">Stok Ekspektasi</span>
+            <button type="button" onclick="jumpToMutasiFromCountModal()" class="text-[10px] font-extrabold text-[#006241] hover:underline">Mutasi →</button>
           </div>
-          <div id="modal-inbound-display" class="font-mono font-bold text-sm text-[#006241] mt-0.5">0</div>
-        </div>
-        <div id="modal-waste-box" onclick="setNumpadTarget('WASTE')" class="cursor-pointer bg-red-50/80 p-2.5 rounded-xl border border-red-100 transition">
-          <div class="flex items-center justify-between">
-            <label class="block text-[10px] font-bold text-red-700 uppercase cursor-pointer">Waste</label>
-            <span id="waste-numpad-badge" class="hidden text-[8px] font-extrabold px-1 rounded bg-red-600 text-white">NUM</span>
-          </div>
-          <div id="modal-waste-display" class="font-mono font-bold text-sm text-red-700 mt-0.5">0</div>
+          <div id="modal-expected-stock-display" class="font-mono font-extrabold text-sm text-[#1E3932] mt-0.5">0</div>
         </div>
       </div>
 
@@ -935,7 +1010,7 @@
   <div id="inbound-numpad-sheet" class="hidden fixed inset-x-0 bottom-0 z-50 max-w-2xl mx-auto bg-white rounded-t-3xl p-4 shadow-[0_-10px_30px_rgba(0,0,0,0.2)] border-t border-gray-200 animate-fade-in">
     <div class="flex items-center justify-between mb-2.5">
       <div>
-        <span class="text-[10px] font-bold uppercase text-[#006241]">Input Inbound Numpad</span>
+        <span id="inbound-sheet-mode-label" class="text-[10px] font-bold uppercase text-[#006241]">Input Inbound Numpad</span>
         <h4 id="inbound-sheet-item-name" class="text-sm font-extrabold text-[#1E3932]">Nama Item</h4>
       </div>
       <div class="flex items-center gap-2">
@@ -962,6 +1037,90 @@
       <button type="button" onclick="pressInboundSheetNumpad('0')" class="numpad-btn h-11 rounded-xl bg-gray-100 font-mono text-lg font-bold text-[#1E3932]">0</button>
       <button type="button" onclick="pressInboundSheetNumpad('.')" class="numpad-btn h-11 rounded-xl bg-gray-100 font-mono text-lg font-bold text-[#1E3932]">.</button>
       <button type="button" onclick="closeInboundNumpadSheet()" class="col-span-2 h-11 rounded-xl bg-[#006241] text-white font-bold text-xs">OK & Tutup Numpad</button>
+    </div>
+  </div>
+
+  <!-- ==================== 11. TRANSFER OUT (SISTER STORE) MODAL ==================== -->
+  <div id="transfer-out-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Mutasi Antar Cabang</span>
+          <h3 class="text-lg font-extrabold text-[#1E3932] mt-0.5">Catat Transfer Out</h3>
+        </div>
+        <button type="button" onclick="closeTransferOutModal()" class="p-2 rounded-xl bg-gray-100 text-gray-600 font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">Pilih Item Barang</label>
+        <select id="transfer-item-select" onchange="onTransferItemChange()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold text-[#1E3932]"></select>
+      </div>
+
+      <div class="bg-[#F2F0EB] rounded-xl p-2.5 text-xs text-gray-600 flex justify-between">
+        <span>Transfer Out Tercatat: <strong id="transfer-existing-val" class="text-amber-800">0</strong></span>
+        <span>Stok Awal: <strong id="transfer-laststock-val">0</strong></span>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">Cabang Tujuan / Sister Store</label>
+        <input id="transfer-dest-input" type="text" placeholder="Contoh: SC3N / Ayani / Cabang Kubu Raya" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold text-[#1E3932]" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Jumlah Dioper</label>
+          <input id="transfer-qty-input" type="number" step="any" min="0" inputmode="decimal" placeholder="0" oninput="updateTransferOutPreview()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 font-mono text-base font-extrabold text-amber-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Satuan (UOM)</label>
+          <select id="transfer-uom-select" onchange="updateTransferOutPreview()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-[#1E3932]"></select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between bg-amber-50 px-3 py-2 rounded-xl text-xs border border-amber-200/70">
+        <span class="text-gray-600">Konversi Satuan Dasar:</span>
+        <span id="transfer-converted-preview" class="font-mono font-extrabold text-amber-800">-0</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 cursor-pointer text-xs font-bold">
+          <input type="radio" name="transfer-mode" value="ADD" checked class="accent-amber-700" />
+          <span>+ Tambah Transfer Out</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 cursor-pointer text-xs font-bold">
+          <input type="radio" name="transfer-mode" value="SET" class="accent-amber-700" />
+          <span>= Set Total Transfer</span>
+        </label>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeTransferOutModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold">Batal</button>
+        <button type="button" onclick="saveTransferOutEntry()" class="flex-1 py-2.5 rounded-xl bg-[#1E3932] hover:bg-[#006241] text-white text-xs font-bold shadow-md">Simpan Transfer Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 12. BACK GESTURE EXIT / LOCK CONFIRMATION MODAL ==================== -->
+  <div id="exit-confirm-modal" class="hidden fixed inset-0 z-[65] bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#D4E9E2] text-[#006241]">Konfirmasi Navigasi</span>
+          <h3 class="text-lg font-extrabold text-[#1E3932] mt-0.5">Keluar dari PI-Chill?</h3>
+        </div>
+        <button type="button" onclick="stayInAppFromBackGesture()" class="p-1.5 rounded-lg bg-gray-100 text-gray-600 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-gray-600 leading-relaxed">
+        Data hitungan tersimpan otomatis di perangkat ini. Pilih tindakan yang diinginkan:
+      </p>
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" onclick="stayInAppFromBackGesture()" class="w-full py-2.5 rounded-xl bg-[#006241] hover:bg-[#00754A] text-white text-xs font-bold shadow-xs">
+          Tetap di Aplikasi
+        </button>
+        <button type="button" onclick="lockAppFromBackGesture()" class="w-full py-2.5 rounded-xl bg-[#F2F0EB] hover:bg-gray-200 text-[#1E3932] text-xs font-bold">
+          Kunci Layar (PIN)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1289,6 +1448,15 @@
       if (typeof item.waste !== 'number') {
         item.waste = Number(item.waste) || 0;
       }
+      if (typeof item.wasteReason !== 'string') {
+        item.wasteReason = item.wasteReason || '';
+      }
+      if (typeof item.transferOut !== 'number') {
+        item.transferOut = Number(item.transferOut) || 0;
+      }
+      if (typeof item.transferTarget !== 'string') {
+        item.transferTarget = item.transferTarget || '';
+      }
       if (!item.countsMeta || typeof item.countsMeta !== 'object') {
         item.countsMeta = {};
       }
@@ -1435,17 +1603,21 @@
     let selectedCategoryId = 'ALL';
     let selectedScheduleFilter = 'ALL';
     let countStatusFilter = 'ALL';
+    let activeMutasiSubtab = 'INBOUND';
     let inboundCategoryFilter = 'ALL';
+    let wasteCategoryFilter = 'ALL';
+    let transferCategoryFilter = 'ALL';
     let inboundFilledOnly = false;
     let batchInboundDraft = {};
+    let batchWasteDraft = {};
+    let batchTransferDraft = {};
     let activeInboundSheetItemId = null;
+    let activeInboundSheetType = 'INBOUND';
     let filterExpiryOnly = false;
     let currentModalItemId = null;
     let modalActiveCycle = 'DAILY';
     let modalDailyShift = 'OPENING';
     let numpadBuffer = '0';
-    let modalInboundBuffer = '0';
-    let modalWasteBuffer = '0';
     let modalBatchesDraft = [];
     let activeNumpadTarget = 'MAIN';
     let activeBatchBuffer = '0';
@@ -1860,8 +2032,7 @@
         }
       });
       if (tabName === 'inbound') {
-        renderInboundCategoryPills();
-        renderBatchInboundList();
+        switchMutasiSubtab(activeMutasiSubtab || 'INBOUND');
       }
       if (tabName === 'history') {
         populateHistoryCategoryFilter();
@@ -2056,7 +2227,8 @@ container.innerHTML = pills.map(cat => {
         const countedVal = Number(item.counts[key] || 0);
         const wasteVal = Number(item.waste || 0);
         totalWaste += wasteVal;
-        const expected = Number(item.lastStock || 0) + Number(item.inbound || 0) - wasteVal;
+        const transferVal = Number(item.transferOut || 0);
+        const expected = Number(item.lastStock || 0) + Number(item.inbound || 0) - wasteVal - transferVal;
         const usage = expected - countedVal;
         if (usage < 0) surplusOrVarianceItems++;
       });
@@ -2090,7 +2262,8 @@ container.innerHTML = pills.map(cat => {
         const countedVal = item.counts ? item.counts[activeKey] : null;
         const isCounted = countedVal !== null && countedVal !== undefined;
         const wasteVal = Number(item.waste || 0);
-        const expectedStock = Number(item.lastStock || 0) + Number(item.inbound || 0) - wasteVal;
+        const transferVal = Number(item.transferOut || 0);
+        const expectedStock = Number(item.lastStock || 0) + Number(item.inbound || 0) - wasteVal - transferVal;
         const usage = isCounted ? expectedStock - Number(countedVal) : null;
 
         let dailyShiftSummaryHTML = '';
@@ -2134,7 +2307,8 @@ container.innerHTML = pills.map(cat => {
                 <p class="text-[11px] text-gray-500 mt-0.5">
                   Awal: <strong class="font-mono text-gray-700">${Number(item.lastStock).toLocaleString('id-ID')}</strong>
                   • In: <strong class="font-mono text-[#006241]">+${Number(item.inbound).toLocaleString('id-ID')}</strong>
-                  ${wasteVal > 0 ? `• <span class="text-red-600 font-bold">Waste: -${wasteVal.toLocaleString('id-ID')}</span>` : ''} ${item.baseUom}
+                  ${wasteVal > 0 ? `• <span class="text-red-600 font-bold">Waste: -${wasteVal.toLocaleString('id-ID')}${item.wasteReason ? ` (${item.wasteReason})` : ''}</span>` : ''}
+                  ${transferVal > 0 ? `• <span class="text-amber-700 font-bold">Oper: -${transferVal.toLocaleString('id-ID')}${item.transferTarget ? ` → ${item.transferTarget}` : ''}</span>` : ''} ${item.baseUom}
                 </p>
                 ${dailyShiftSummaryHTML}
                 ${expiryBadgeHTML}
@@ -2148,9 +2322,14 @@ container.innerHTML = pills.map(cat => {
                 }">
                   ${isCounted ? `${Number(countedVal).toLocaleString('id-ID')} ${item.baseUom}` : 'Hitung'}
                 </button>
-                <button onclick="openInboundModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-[#D4E9E2]/60 hover:bg-[#D4E9E2] text-[#006241] text-[10px] font-bold">
-                  + Inbound
-                </button>
+                <div class="flex items-center gap-1">
+                  <button onclick="openInboundModal('${item.id}')" class="px-2 py-1 rounded-lg bg-[#D4E9E2]/60 hover:bg-[#D4E9E2] text-[#006241] text-[10px] font-bold">
+                    + In
+                  </button>
+                  <button onclick="openTransferOutModal('${item.id}')" class="px-2 py-1 rounded-lg bg-amber-100/80 hover:bg-amber-200/80 text-amber-800 text-[10px] font-bold" title="Transfer Out ke Sister Store">
+                    Oper
+                  </button>
+                </div>
               </div>
             </div>
             ${isCounted ? `
@@ -2168,6 +2347,20 @@ container.innerHTML = pills.map(cat => {
     /**
      * 7. CUSTOM TOUCH NUMPAD COUNT MODAL (MAIN, INBOUND, WASTE & MULTIPLE BATCHES)
      */
+    function jumpToMutasiFromCountModal() {
+      const itemId = currentModalItemId;
+      closeCountModal();
+      switchTab('inbound');
+      if (itemId) {
+        const item = db.items.find(i => i.id === itemId);
+        if (item) {
+          const searchEl = document.getElementById('inbound-search-input');
+          if (searchEl) searchEl.value = item.sku || item.name;
+          renderBatchInboundList();
+        }
+      }
+    }
+
     function openCountModal(itemId) {
       const item = db.items.find(i => i.id === itemId);
       if (!item) return;
@@ -2189,18 +2382,15 @@ container.innerHTML = pills.map(cat => {
         skuBadge.classList.add('hidden');
       }
       document.getElementById('modal-item-name').textContent = item.name;
-      document.getElementById('modal-item-meta').textContent = `Stok Awal: ${item.lastStock} ${item.baseUom} | Inbound: ${item.inbound} | Waste: ${item.waste || 0}`;
+      const wastePart = Number(item.waste || 0) > 0 ? ` | Waste: -${item.waste}` : '';
+      const operPart = Number(item.transferOut || 0) > 0 ? ` | Oper: -${item.transferOut}` : '';
+      document.getElementById('modal-item-meta').textContent = `Awal: ${item.lastStock} | In: +${item.inbound}${wastePart}${operPart} ${item.baseUom}`;
 
       const uomSelect = document.getElementById('modal-uom-select');
       uomSelect.innerHTML = `<option value="1">${item.baseUom} (Dasar)</option>`;
       if (item.packUom && Number(item.packRatio) > 1) {
         uomSelect.innerHTML += `<option value="${item.packRatio}">${item.packUom} (= ${item.packRatio} ${item.baseUom})</option>`;
       }
-
-      modalInboundBuffer = String(item.inbound || 0);
-      modalWasteBuffer = String(item.waste || 0);
-      document.getElementById('modal-inbound-display').textContent = modalInboundBuffer;
-      document.getElementById('modal-waste-display').textContent = modalWasteBuffer;
 
       const expirySection = document.getElementById('modal-expiry-section');
       if (db.enableExpiryDate) {
@@ -2241,19 +2431,10 @@ container.innerHTML = pills.map(cat => {
         cycleBox.classList.add('hidden');
       }
 
-      const shiftBox = document.getElementById('modal-daily-shift-box');
-      if (modalActiveCycle === 'DAILY') {
-        shiftBox.classList.remove('hidden');
-        ['OPENING', 'CLOSING'].forEach(sh => {
-          const b = document.getElementById(`modal-shift-${sh}`);
-          if (sh === modalDailyShift) {
-            b.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#006241] text-white';
-          } else {
-            b.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-[#1E3932] border border-gray-200';
-          }
-        });
-      } else {
-        shiftBox.classList.add('hidden');
+      const sessionBadge = document.getElementById('modal-active-session-badge');
+      if (sessionBadge) {
+        const countKey = getItemCountKey(item, modalActiveCycle, modalDailyShift);
+        sessionBadge.textContent = formatCountKeyLabel(countKey).toUpperCase();
       }
 
       updateModalDualSyncBanner();
@@ -2377,27 +2558,13 @@ container.innerHTML = pills.map(cat => {
       activeNumpadTarget = target;
       const mainBox = document.getElementById('main-numpad-display-box');
       const mainBadge = document.getElementById('main-numpad-active-badge');
-      const inBox = document.getElementById('modal-inbound-box');
-      const inBadge = document.getElementById('inbound-numpad-badge');
-      const wasteBox = document.getElementById('modal-waste-box');
-      const wasteBadge = document.getElementById('waste-numpad-badge');
 
       mainBox.classList.remove('ring-2', 'ring-[#CBA258]');
       mainBadge.classList.add('hidden');
-      inBox.classList.remove('ring-2', 'ring-[#006241]', 'bg-white');
-      inBadge.classList.add('hidden');
-      wasteBox.classList.remove('ring-2', 'ring-red-600', 'bg-white');
-      wasteBadge.classList.add('hidden');
 
       if (target === 'MAIN') {
         mainBox.classList.add('ring-2', 'ring-[#CBA258]');
         mainBadge.classList.remove('hidden');
-      } else if (target === 'INBOUND') {
-        inBox.classList.add('ring-2', 'ring-[#006241]', 'bg-white');
-        inBadge.classList.remove('hidden');
-      } else if (target === 'WASTE') {
-        wasteBox.classList.add('ring-2', 'ring-red-600', 'bg-white');
-        wasteBadge.classList.remove('hidden');
       } else if (target.startsWith('BATCH:')) {
         const idx = parseInt(target.split(':')[1], 10);
         const currentQty = modalBatchesDraft[idx] ? modalBatchesDraft[idx].qty : '';
@@ -2485,12 +2652,6 @@ container.innerHTML = pills.map(cat => {
       if (activeNumpadTarget === 'MAIN') {
         numpadBuffer = applyDigitToBuffer(numpadBuffer, key);
         updateModalCalculation();
-      } else if (activeNumpadTarget === 'INBOUND') {
-        modalInboundBuffer = applyDigitToBuffer(modalInboundBuffer, key);
-        updateModalCalculation();
-      } else if (activeNumpadTarget === 'WASTE') {
-        modalWasteBuffer = applyDigitToBuffer(modalWasteBuffer, key);
-        updateModalCalculation();
       } else if (activeNumpadTarget.startsWith('BATCH:')) {
         const idx = parseInt(activeNumpadTarget.split(':')[1], 10);
         activeBatchBuffer = applyDigitToBuffer(activeBatchBuffer, key);
@@ -2505,15 +2666,16 @@ container.innerHTML = pills.map(cat => {
       const item = db.items.find(i => i.id === currentModalItemId);
       if (!item) return;
       const ratio = Number(document.getElementById('modal-uom-select').value) || 1;
-      const inboundVal = parseFloat(modalInboundBuffer) || 0;
-      const wasteVal = parseFloat(modalWasteBuffer) || 0;
+      const inboundVal = Number(item.inbound || 0);
+      const wasteVal = Number(item.waste || 0);
+      const transferVal = Number(item.transferOut || 0);
       const rawInput = parseFloat(numpadBuffer) || 0;
       const convertedBase = rawInput * ratio;
-      const expected = Number(item.lastStock || 0) + inboundVal - wasteVal;
+      const expected = Number(item.lastStock || 0) + inboundVal - wasteVal - transferVal;
       const usage = expected - convertedBase;
 
-      document.getElementById('modal-inbound-display').textContent = modalInboundBuffer;
-      document.getElementById('modal-waste-display').textContent = modalWasteBuffer;
+      const expEl = document.getElementById('modal-expected-stock-display');
+      if (expEl) expEl.textContent = `${expected.toLocaleString('id-ID')} ${item.baseUom}`;
       document.getElementById('numpad-display').textContent = numpadBuffer;
       document.getElementById('modal-converted-preview').textContent = `= ${convertedBase.toLocaleString('id-ID')} ${item.baseUom}`;
       document.getElementById('modal-usage-preview').textContent = `Pemakaian: ${usage >= 0 ? usage.toLocaleString('id-ID') : '+' + Math.abs(usage).toLocaleString('id-ID')} ${item.baseUom}`;
@@ -2527,14 +2689,9 @@ container.innerHTML = pills.map(cat => {
       const currentIndex = visibleBeforeSave.findIndex(i => i.id === item.id);
 
       const ratio = Number(document.getElementById('modal-uom-select').value) || 1;
-      const inboundVal = parseFloat(modalInboundBuffer) || 0;
-      const wasteVal = parseFloat(modalWasteBuffer) || 0;
       const rawInput = parseFloat(numpadBuffer) || 0;
       const convertedBase = rawInput * ratio;
       const nowMs = Date.now();
-
-      item.inbound = inboundVal;
-      item.waste = wasteVal;
       const countKey = getItemCountKey(item, modalActiveCycle, modalDailyShift);
       item.counts[countKey] = convertedBase;
       item.countsMeta[countKey] = nowMs;
@@ -2873,11 +3030,53 @@ container.innerHTML = pills.map(cat => {
       onBatchInboundQtyChange(item.id, draft.qty);
     }
 
-    function openInboundNumpadSheet(itemId) {
+    function switchMutasiSubtab(subtab) {
+      activeMutasiSubtab = subtab;
+      closeInboundNumpadSheet();
+
+      const styles = {
+        INBOUND: { active: 'py-2 px-2 rounded-xl text-xs font-extrabold bg-[#006241] text-white shadow-xs transition', idle: 'py-2 px-2 rounded-xl text-xs font-bold text-[#006241] hover:bg-[#D4E9E2]/40 transition' },
+        WASTE: { active: 'py-2 px-2 rounded-xl text-xs font-extrabold bg-red-600 text-white shadow-xs transition', idle: 'py-2 px-2 rounded-xl text-xs font-bold text-red-700 hover:bg-red-50 transition' },
+        TRANSFER: { active: 'py-2 px-2 rounded-xl text-xs font-extrabold bg-amber-700 text-white shadow-xs transition', idle: 'py-2 px-2 rounded-xl text-xs font-bold text-amber-800 hover:bg-amber-50 transition' }
+      };
+
+      ['INBOUND', 'WASTE', 'TRANSFER'].forEach(tab => {
+        const btn = document.getElementById(`mutasi-subtab-${tab}`);
+        const view = document.getElementById(`mutasi-view-${tab}`);
+        if (btn) btn.className = (tab === subtab) ? styles[tab].active : styles[tab].idle;
+        if (view) view.classList.toggle('hidden', tab !== subtab);
+      });
+
+      if (subtab === 'INBOUND') {
+        renderInboundCategoryPills();
+        renderBatchInboundList();
+      } else if (subtab === 'WASTE') {
+        renderWasteCategoryPills();
+        renderBatchWasteList();
+      } else if (subtab === 'TRANSFER') {
+        renderTransferCategoryPills();
+        renderBatchTransferList();
+      }
+    }
+
+    function openInboundNumpadSheet(itemId, sheetType = 'INBOUND') {
       const item = db.items.find(i => i.id === itemId);
       if (!item) return;
       activeInboundSheetItemId = itemId;
-      const draft = getDraftForInboundItem(item);
+      activeInboundSheetType = sheetType;
+
+      const labelMap = {
+        INBOUND: 'Input Inbound Numpad',
+        WASTE: 'Input Waste (Rusak/Expired)',
+        TRANSFER: 'Input Transfer Out (Oper)'
+      };
+      const draft = sheetType === 'WASTE'
+        ? getDraftForWasteItem(item)
+        : sheetType === 'TRANSFER'
+          ? getDraftForTransferItem(item)
+          : getDraftForInboundItem(item);
+
+      document.getElementById('inbound-sheet-mode-label').textContent = labelMap[sheetType] || 'Input Numpad';
       document.getElementById('inbound-sheet-item-name').textContent = `${item.sku ? `[${item.sku}] ` : ''}${item.name}`;
       document.getElementById('inbound-sheet-display').textContent = draft.qty || '0';
       document.getElementById('inbound-numpad-sheet').classList.remove('hidden');
@@ -2892,6 +3091,37 @@ container.innerHTML = pills.map(cat => {
       if (!activeInboundSheetItemId) return;
       const item = db.items.find(i => i.id === activeInboundSheetItemId);
       if (!item) return;
+
+      if (activeInboundSheetType === 'WASTE') {
+        const draft = getDraftForWasteItem(item);
+        const nextBuf = applyDigitToBuffer(draft.qty || '0', key);
+        draft.qty = nextBuf === '0' ? '' : nextBuf;
+        document.getElementById('inbound-sheet-display').textContent = nextBuf;
+        const btnEl = document.getElementById(`bw-qty-${item.id}`);
+        if (btnEl) {
+          btnEl.textContent = nextBuf;
+          btnEl.classList.toggle('text-red-700', parseFloat(nextBuf) > 0);
+          btnEl.classList.toggle('text-gray-400', parseFloat(nextBuf) === 0);
+        }
+        onBatchWasteQtyChange(item.id, draft.qty);
+        return;
+      }
+
+      if (activeInboundSheetType === 'TRANSFER') {
+        const draft = getDraftForTransferItem(item);
+        const nextBuf = applyDigitToBuffer(draft.qty || '0', key);
+        draft.qty = nextBuf === '0' ? '' : nextBuf;
+        document.getElementById('inbound-sheet-display').textContent = nextBuf;
+        const btnEl = document.getElementById(`bt-qty-${item.id}`);
+        if (btnEl) {
+          btnEl.textContent = nextBuf;
+          btnEl.classList.toggle('text-amber-800', parseFloat(nextBuf) > 0);
+          btnEl.classList.toggle('text-gray-400', parseFloat(nextBuf) === 0);
+        }
+        onBatchTransferQtyChange(item.id, draft.qty);
+        return;
+      }
+
       const draft = getDraftForInboundItem(item);
       const currentBuf = draft.qty || '0';
       const nextBuf = applyDigitToBuffer(currentBuf, key);
@@ -2905,6 +3135,349 @@ container.innerHTML = pills.map(cat => {
         btnEl.classList.toggle('text-gray-400', parseFloat(nextBuf) === 0);
       }
       onBatchInboundQtyChange(item.id, draft.qty);
+    }
+
+    // ---- BATCH WASTE FUNCTIONS ----
+    function getDraftForWasteItem(item) {
+      if (!batchWasteDraft[item.id]) {
+        batchWasteDraft[item.id] = { qty: '', ratio: 1, reason: item.wasteReason || 'RUSAK' };
+      }
+      return batchWasteDraft[item.id];
+    }
+
+    function renderWasteCategoryPills() {
+      const container = document.getElementById('waste-category-pills');
+      if (!container) return;
+      const pills = [{ id: 'ALL', name: 'Semua' }, ...db.categories];
+      container.innerHTML = pills.map(cat => {
+        const active = cat.id === wasteCategoryFilter;
+        return `<button onclick="wasteCategoryFilter='${cat.id}'; renderWasteCategoryPills(); renderBatchWasteList();" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+          active ? 'bg-red-600 text-white shadow-xs' : 'bg-white text-[#1E3932] border border-red-200 hover:bg-red-50'
+        }">${cat.name}</button>`;
+      }).join('');
+    }
+
+    let wasteSearchDebounceTimer = null;
+    function debouncedRenderBatchWasteList() {
+      clearTimeout(wasteSearchDebounceTimer);
+      wasteSearchDebounceTimer = setTimeout(renderBatchWasteList, 160);
+    }
+
+    function updateBatchWasteSummary() {
+      let count = 0;
+      Object.values(batchWasteDraft).forEach(d => {
+        if ((parseFloat(d.qty) || 0) > 0) count++;
+      });
+      const el = document.getElementById('batch-waste-summary');
+      if (el) el.textContent = `${count} Item Diisi Waste`;
+    }
+
+    function renderBatchWasteList() {
+      const container = document.getElementById('batch-waste-list');
+      if (!container) return;
+      updateBatchWasteSummary();
+
+      const query = (document.getElementById('waste-search-input')?.value || '').trim().toLowerCase();
+      const filtered = db.items.filter(item => {
+        const matchCat = wasteCategoryFilter === 'ALL' || item.categoryId === wasteCategoryFilter;
+        const matchQuery = !query || item.name.toLowerCase().includes(query) || (item.sku && item.sku.toLowerCase().includes(query));
+        return matchCat && matchQuery;
+      });
+
+      container.innerHTML = filtered.map(item => {
+        const cat = db.categories.find(c => c.id === item.categoryId);
+        const draft = getDraftForWasteItem(item);
+        const qtyNum = parseFloat(draft.qty) || 0;
+        const convertedBase = qtyNum * (Number(draft.ratio) || 1);
+        const hasPack = item.packUom && Number(item.packRatio) > 1;
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-xs border ${qtyNum > 0 ? 'border-red-500 bg-red-50/20' : 'border-[#1E3932]/10'} space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  ${item.sku ? `<span class="text-[10px] font-mono font-bold text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200">${item.sku}</span>` : ''}
+                  <span class="text-[10px] font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-md">${cat ? cat.name : 'Umum'}</span>
+                </div>
+                <h3 class="font-extrabold text-sm text-[#1E3932] mt-1">${item.name}</h3>
+              </div>
+              <div class="text-right text-[11px] shrink-0">
+                <span class="text-gray-400 block">Waste Tercatat</span>
+                <strong class="font-mono text-red-600">-${Number(item.waste || 0).toLocaleString('id-ID')} ${item.baseUom}</strong>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-7 flex items-center bg-red-50/60 rounded-xl border border-red-200 overflow-hidden">
+                <button type="button" onclick="stepBatchWasteQty('${item.id}', -1)" class="w-9 h-9 flex items-center justify-center font-extrabold text-base text-[#1E3932] active:bg-red-100">−</button>
+                <button id="bw-qty-${item.id}" type="button" onclick="openInboundNumpadSheet('${item.id}', 'WASTE')" class="w-full h-9 text-center bg-transparent font-mono font-extrabold text-sm ${qtyNum > 0 ? 'text-red-700' : 'text-gray-400'}">${draft.qty || '0'}</button>
+                <button type="button" onclick="stepBatchWasteQty('${item.id}', 1)" class="w-9 h-9 flex items-center justify-center font-extrabold text-base text-red-700 active:bg-red-100">+</button>
+              </div>
+              <div class="col-span-5">
+                <select onchange="getDraftForWasteItem(db.items.find(x=>x.id==='${item.id}')).ratio = Number(this.value)||1; onBatchWasteQtyChange('${item.id}', getDraftForWasteItem(db.items.find(x=>x.id==='${item.id}')).qty)" class="w-full h-9 px-2 rounded-xl bg-[#F2F0EB] border border-gray-200 text-xs font-bold text-[#1E3932]">
+                  <option value="1" ${Number(draft.ratio) === 1 ? 'selected' : ''}>${item.baseUom}</option>
+                  ${hasPack ? `<option value="${item.packRatio}" ${Number(draft.ratio) === Number(item.packRatio) ? 'selected' : ''}>${item.packUom}</option>` : ''}
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-gray-100 text-[11px]">
+              <span id="bw-conv-${item.id}" class="font-mono font-bold ${qtyNum > 0 ? 'text-red-700' : 'text-gray-400'}">
+                ${qtyNum > 0 ? `Waste: -${convertedBase.toLocaleString('id-ID')} ${item.baseUom}` : `0 ${item.baseUom}`}
+              </span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="setBatchWasteReason('${item.id}', 'RUSAK')" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${draft.reason === 'RUSAK' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-600'}">Rusak</button>
+                <button type="button" onclick="setBatchWasteReason('${item.id}', 'EXPIRED')" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${draft.reason === 'EXPIRED' ? 'bg-amber-700 text-white' : 'bg-gray-100 text-gray-600'}">Expired</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function setBatchWasteReason(itemId, reason) {
+      const item = db.items.find(i => i.id === itemId);
+      if (!item) return;
+      getDraftForWasteItem(item).reason = reason;
+      renderBatchWasteList();
+    }
+
+    function stepBatchWasteQty(itemId, delta) {
+      const item = db.items.find(i => i.id === itemId);
+      if (!item) return;
+      const draft = getDraftForWasteItem(item);
+      const nextVal = Math.max(0, Number(((parseFloat(draft.qty) || 0) + delta).toFixed(3)));
+      draft.qty = nextVal === 0 ? '' : String(nextVal);
+      renderBatchWasteList();
+    }
+
+    function onBatchWasteQtyChange(itemId, rawVal) {
+      const item = db.items.find(i => i.id === itemId);
+      if (!item) return;
+      const draft = getDraftForWasteItem(item);
+      draft.qty = rawVal;
+      const qtyNum = parseFloat(rawVal) || 0;
+      const convertedBase = qtyNum * (Number(draft.ratio) || 1);
+      const convEl = document.getElementById(`bw-conv-${itemId}`);
+      if (convEl) {
+        convEl.textContent = qtyNum > 0 ? `Waste: -${convertedBase.toLocaleString('id-ID')} ${item.baseUom}` : `0 ${item.baseUom}`;
+        convEl.classList.toggle('text-red-700', qtyNum > 0);
+        convEl.classList.toggle('text-gray-400', qtyNum <= 0);
+      }
+      updateBatchWasteSummary();
+    }
+
+    function clearBatchWasteDraft() {
+      batchWasteDraft = {};
+      closeInboundNumpadSheet();
+      renderBatchWasteList();
+      showToast('Draft waste dibersihkan');
+    }
+
+    function resetAllRecordedWaste() {
+      if (!confirm('Reset semua nilai Waste hari ini menjadi 0?')) return;
+      db.items.forEach(i => { i.waste = 0; i.wasteReason = ''; });
+      saveDatabase();
+      renderBatchWasteList();
+      renderItemsList();
+      showToast('Semua waste tercatat direset ke 0');
+    }
+
+    function saveAllBatchWaste() {
+      const mode = document.getElementById('batch-waste-mode').value;
+      let updated = 0;
+      db.items.forEach(item => {
+        const draft = batchWasteDraft[item.id];
+        if (!draft) return;
+        const qtyNum = parseFloat(draft.qty) || 0;
+        if (qtyNum <= 0) return;
+        const baseQty = qtyNum * (Number(draft.ratio) || 1);
+        item.waste = mode === 'ADD' ? Number(item.waste || 0) + baseQty : baseQty;
+        item.wasteReason = draft.reason || 'RUSAK';
+        updated++;
+      });
+
+      if (updated === 0) {
+        showToast('Isi jumlah waste minimal pada 1 item terlebih dahulu');
+        return;
+      }
+
+      batchWasteDraft = {};
+      closeInboundNumpadSheet();
+      setFreshResetFlag(false);
+      saveDatabase();
+      renderBatchWasteList();
+      renderItemsList();
+      showToast(`Waste berhasil disimpan untuk ${updated} item!`);
+      if (db.gsheetConfig && db.gsheetConfig.webAppUrl && db.gsheetConfig.autoPush) {
+        syncWithGoogleSheets('MERGE', true);
+      }
+    }
+
+    // ---- BATCH TRANSFER OUT (OPER CABANG) FUNCTIONS ----
+    function getDraftForTransferItem(item) {
+      if (!batchTransferDraft[item.id]) {
+        batchTransferDraft[item.id] = { qty: '', ratio: 1, dest: item.transferTarget || '' };
+      }
+      return batchTransferDraft[item.id];
+    }
+
+    function renderTransferCategoryPills() {
+      const container = document.getElementById('transfer-category-pills');
+      if (!container) return;
+      const pills = [{ id: 'ALL', name: 'Semua' }, ...db.categories];
+      container.innerHTML = pills.map(cat => {
+        const active = cat.id === transferCategoryFilter;
+        return `<button onclick="transferCategoryFilter='${cat.id}'; renderTransferCategoryPills(); renderBatchTransferList();" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+          active ? 'bg-amber-700 text-white shadow-xs' : 'bg-white text-[#1E3932] border border-amber-200 hover:bg-amber-50'
+        }">${cat.name}</button>`;
+      }).join('');
+    }
+
+    let transferSearchDebounceTimer = null;
+    function debouncedRenderBatchTransferList() {
+      clearTimeout(transferSearchDebounceTimer);
+      transferSearchDebounceTimer = setTimeout(renderBatchTransferList, 160);
+    }
+
+    function updateBatchTransferSummary() {
+      let count = 0;
+      Object.values(batchTransferDraft).forEach(d => {
+        if ((parseFloat(d.qty) || 0) > 0) count++;
+      });
+      const el = document.getElementById('batch-transfer-summary');
+      if (el) el.textContent = `${count} Item Dioper`;
+    }
+
+    function renderBatchTransferList() {
+      const container = document.getElementById('batch-transfer-list');
+      if (!container) return;
+      updateBatchTransferSummary();
+
+      const query = (document.getElementById('transfer-search-input')?.value || '').trim().toLowerCase();
+      const filtered = db.items.filter(item => {
+        const matchCat = transferCategoryFilter === 'ALL' || item.categoryId === transferCategoryFilter;
+        const matchQuery = !query || item.name.toLowerCase().includes(query) || (item.sku && item.sku.toLowerCase().includes(query));
+        return matchCat && matchQuery;
+      });
+
+      container.innerHTML = filtered.map(item => {
+        const cat = db.categories.find(c => c.id === item.categoryId);
+        const draft = getDraftForTransferItem(item);
+        const qtyNum = parseFloat(draft.qty) || 0;
+        const convertedBase = qtyNum * (Number(draft.ratio) || 1);
+        const hasPack = item.packUom && Number(item.packRatio) > 1;
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-xs border ${qtyNum > 0 ? 'border-amber-600 bg-amber-50/20' : 'border-[#1E3932]/10'} space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  ${item.sku ? `<span class="text-[10px] font-mono font-bold text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200">${item.sku}</span>` : ''}
+                  <span class="text-[10px] font-bold text-amber-800 bg-amber-100/70 px-2 py-0.5 rounded-md">${cat ? cat.name : 'Umum'}</span>
+                </div>
+                <h3 class="font-extrabold text-sm text-[#1E3932] mt-1">${item.name}</h3>
+              </div>
+              <div class="text-right text-[11px] shrink-0">
+                <span class="text-gray-400 block">Oper Tercatat</span>
+                <strong class="font-mono text-amber-800">-${Number(item.transferOut || 0).toLocaleString('id-ID')} ${item.baseUom}</strong>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-7 flex items-center bg-amber-50/60 rounded-xl border border-amber-200 overflow-hidden">
+                <button type="button" onclick="stepBatchTransferQty('${item.id}', -1)" class="w-9 h-9 flex items-center justify-center font-extrabold text-base text-[#1E3932] active:bg-amber-100">−</button>
+                <button id="bt-qty-${item.id}" type="button" onclick="openInboundNumpadSheet('${item.id}', 'TRANSFER')" class="w-full h-9 text-center bg-transparent font-mono font-extrabold text-sm ${qtyNum > 0 ? 'text-amber-800' : 'text-gray-400'}">${draft.qty || '0'}</button>
+                <button type="button" onclick="stepBatchTransferQty('${item.id}', 1)" class="w-9 h-9 flex items-center justify-center font-extrabold text-base text-amber-800 active:bg-amber-100">+</button>
+              </div>
+              <div class="col-span-5">
+                <select onchange="getDraftForTransferItem(db.items.find(x=>x.id==='${item.id}')).ratio = Number(this.value)||1; onBatchTransferQtyChange('${item.id}', getDraftForTransferItem(db.items.find(x=>x.id==='${item.id}')).qty)" class="w-full h-9 px-2 rounded-xl bg-[#F2F0EB] border border-gray-200 text-xs font-bold text-[#1E3932]">
+                  <option value="1" ${Number(draft.ratio) === 1 ? 'selected' : ''}>${item.baseUom}</option>
+                  ${hasPack ? `<option value="${item.packRatio}" ${Number(draft.ratio) === Number(item.packRatio) ? 'selected' : ''}>${item.packUom}</option>` : ''}
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-gray-100 text-[11px]">
+              <span id="bt-conv-${item.id}" class="font-mono font-bold ${qtyNum > 0 ? 'text-amber-800' : 'text-gray-400'}">
+                ${qtyNum > 0 ? `Oper: -${convertedBase.toLocaleString('id-ID')} ${item.baseUom}` : `0 ${item.baseUom}`}
+              </span>
+              <input type="text" placeholder="Tujuan (opsional)" value="${draft.dest || ''}" oninput="getDraftForTransferItem(db.items.find(x=>x.id==='${item.id}')).dest = this.value" class="w-32 px-2 py-0.5 rounded-lg bg-[#F2F0EB] border border-amber-200 text-[11px] font-semibold text-[#1E3932]" />
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function stepBatchTransferQty(itemId, delta) {
+      const item = db.items.find(i => i.id === itemId);
+      if (!item) return;
+      const draft = getDraftForTransferItem(item);
+      const nextVal = Math.max(0, Number(((parseFloat(draft.qty) || 0) + delta).toFixed(3)));
+      draft.qty = nextVal === 0 ? '' : String(nextVal);
+      renderBatchTransferList();
+    }
+
+    function onBatchTransferQtyChange(itemId, rawVal) {
+      const item = db.items.find(i => i.id === itemId);
+      if (!item) return;
+      const draft = getDraftForTransferItem(item);
+      draft.qty = rawVal;
+      const qtyNum = parseFloat(rawVal) || 0;
+      const convertedBase = qtyNum * (Number(draft.ratio) || 1);
+      const convEl = document.getElementById(`bt-conv-${itemId}`);
+      if (convEl) {
+        convEl.textContent = qtyNum > 0 ? `Oper: -${convertedBase.toLocaleString('id-ID')} ${item.baseUom}` : `0 ${item.baseUom}`;
+        convEl.classList.toggle('text-amber-800', qtyNum > 0);
+        convEl.classList.toggle('text-gray-400', qtyNum <= 0);
+      }
+      updateBatchTransferSummary();
+    }
+
+    function clearBatchTransferDraft() {
+      batchTransferDraft = {};
+      closeInboundNumpadSheet();
+      renderBatchTransferList();
+      showToast('Draft oper cabang dibersihkan');
+    }
+
+    function resetAllRecordedTransfer() {
+      if (!confirm('Reset semua nilai Transfer Out hari ini menjadi 0?')) return;
+      db.items.forEach(i => { i.transferOut = 0; i.transferTarget = ''; });
+      saveDatabase();
+      renderBatchTransferList();
+      renderItemsList();
+      showToast('Semua transfer out direset ke 0');
+    }
+
+    function saveAllBatchTransfer() {
+      const globalDest = (document.getElementById('batch-transfer-global-dest')?.value || '').trim();
+      let updated = 0;
+      db.items.forEach(item => {
+        const draft = batchTransferDraft[item.id];
+        if (!draft) return;
+        const qtyNum = parseFloat(draft.qty) || 0;
+        if (qtyNum <= 0) return;
+        const baseQty = qtyNum * (Number(draft.ratio) || 1);
+        item.transferOut = Number(item.transferOut || 0) + baseQty;
+        const dest = (draft.dest || globalDest || '').trim();
+        if (dest) item.transferTarget = dest;
+        updated++;
+      });
+
+      if (updated === 0) {
+        showToast('Isi jumlah oper minimal pada 1 item terlebih dahulu');
+        return;
+      }
+
+      batchTransferDraft = {};
+      closeInboundNumpadSheet();
+      setFreshResetFlag(false);
+      saveDatabase();
+      renderBatchTransferList();
+      renderItemsList();
+      showToast(`Transfer Out berhasil disimpan untuk ${updated} item!`);
+      if (db.gsheetConfig && db.gsheetConfig.webAppUrl && db.gsheetConfig.autoPush) {
+        syncWithGoogleSheets('MERGE', true);
+      }
     }
 
     function clearBatchInboundDraft() {
@@ -3196,6 +3769,23 @@ container.innerHTML = pills.map(cat => {
     /**
      * 10. PARTIAL SAVE, END-OF-DAY ROLLOVER, SESSION RESET & HISTORY / CSV EXPORT
      */
+    function getMasterOrderIndex(categoryId, itemId, itemName = '', sku = '') {
+      const catIdx = db.categories.findIndex(c => c.id === categoryId);
+      const safeCatIdx = catIdx >= 0 ? catIdx : 999;
+
+      const catItems = db.items.filter(i => i.categoryId === categoryId);
+      let itemPosInCat = catItems.findIndex(i => i.id === itemId);
+      if (itemPosInCat < 0 && sku && sku !== '-') {
+        itemPosInCat = catItems.findIndex(i => i.sku && i.sku.toUpperCase() === sku.toUpperCase());
+      }
+      if (itemPosInCat < 0 && itemName) {
+        itemPosInCat = catItems.findIndex(i => i.name.toLowerCase() === itemName.toLowerCase());
+      }
+      const safeItemPos = itemPosInCat >= 0 ? itemPosInCat : 9999;
+
+      return safeCatIdx * 100000 + safeItemPos;
+    }
+
     function archiveCurrentCountsToHistory(customTimestamp = null) {
       const timestamp = customTimestamp || new Date().toLocaleString('id-ID');
       const createdAtMs = Date.now();
@@ -3206,15 +3796,19 @@ container.innerHTML = pills.map(cat => {
         const catName = cat ? cat.name : 'Umum';
         const nearestExp = getNearestBatchSummary(item.expiredBatches, item.baseUom);
         const wasteVal = Number(item.waste || 0);
+        const transferVal = Number(item.transferOut || 0);
+        const masterOrder = getMasterOrderIndex(item.categoryId, item.id, item.name, item.sku);
 
         Object.entries(item.counts || {}).forEach(([countKey, val]) => {
           if (val !== null && val !== undefined) {
-            const expected = Number(item.lastStock || 0) + Number(item.inbound || 0) - wasteVal;
+            const expected = Number(item.lastStock || 0) + Number(item.inbound || 0) - wasteVal - transferVal;
             const usage = expected - Number(val);
             db.history.unshift({
               id: 'hist_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
               createdAtMs,
               timestamp,
+              masterOrder,
+              itemId: item.id,
               partnerId: db.activeUser.id,
               partnerName: db.activeUser.name,
               categoryId: item.categoryId,
@@ -3226,6 +3820,9 @@ container.innerHTML = pills.map(cat => {
               lastStock: item.lastStock,
               inbound: item.inbound,
               waste: wasteVal,
+              wasteReason: item.wasteReason || '-',
+              transferOut: transferVal,
+              transferTarget: item.transferTarget || '-',
               countedStock: val,
               usage,
               baseUom: item.baseUom,
@@ -3283,6 +3880,9 @@ container.innerHTML = pills.map(cat => {
         }
         item.inbound = 0;
         item.waste = 0;
+        item.wasteReason = '';
+        item.transferOut = 0;
+        item.transferTarget = '';
         item.counts = { 'DAILY:OPENING': null, 'DAILY:CLOSING': null, 'WEEKLY': null, 'MONTHLY': null };
         item.countsMeta = {};
       });
@@ -3318,14 +3918,32 @@ container.innerHTML = pills.map(cat => {
       if ([...sel.options].some(o => o.value === current)) sel.value = current;
     }
 
+    function sortHistoryByMasterOrder(records) {
+      const cycleRank = { 'DAILY:OPENING': 1, 'DAILY:CLOSING': 2, 'WEEKLY': 3, 'MONTHLY': 4 };
+      return [...records].sort((a, b) => {
+        const timeA = Number(a.createdAtMs || 0);
+        const timeB = Number(b.createdAtMs || 0);
+        if (Math.abs(timeB - timeA) > 2000) {
+          return timeB - timeA;
+        }
+        const orderA = getMasterOrderIndex(a.categoryId, a.itemId, a.itemName, a.sku);
+        const orderB = getMasterOrderIndex(b.categoryId, b.itemId, b.itemName, b.sku);
+        if (orderA !== orderB) {
+          return orderA - orderB;
+        }
+        return (cycleRank[a.cycleKey] || 9) - (cycleRank[b.cycleKey] || 9);
+      });
+    }
+
     function getFilteredHistory() {
       const catFilter = document.getElementById('history-category-filter').value;
       const schedFilter = document.getElementById('history-schedule-filter').value;
-      return db.history.filter(h => {
+      const filtered = db.history.filter(h => {
         const matchCat = catFilter === 'ALL' || h.categoryId === catFilter;
         const matchSched = schedFilter === 'ALL' || (h.cycleKey || '').startsWith(schedFilter);
         return matchCat && matchSched;
       });
+      return sortHistoryByMasterOrder(filtered);
     }
 
     function renderHistoryList() {
@@ -3352,7 +3970,7 @@ container.innerHTML = pills.map(cat => {
             <div class="text-right font-mono">
               <div class="text-xs font-extrabold text-[#006241]">Fisik: ${h.countedStock} ${h.baseUom}</div>
               <div class="text-[11px] text-gray-500">
-                Pakai: ${h.usage} ${h.baseUom}${Number(h.waste || 0) > 0 ? ` • <span class="text-red-600">Waste: ${h.waste}</span>` : ''}
+                Pakai: ${h.usage} ${h.baseUom}${Number(h.waste || 0) > 0 ? ` • <span class="text-red-600">Waste: ${h.waste}</span>` : ''}${Number(h.transferOut || 0) > 0 ? ` • <span class="text-amber-700">Oper: ${h.transferOut}</span>` : ''}
               </div>
             </div>
           </div>
@@ -3361,7 +3979,7 @@ container.innerHTML = pills.map(cat => {
     }
 
     function buildHistoryCSVContent(rows) {
-      const headers = ['Timestamp', 'Partner_ID', 'Partner_Name', 'Category', 'Cycle_Shift', 'SKU', 'Item_Name', 'Last_Stock', 'Inbound', 'Waste', 'Counted_Stock', 'Usage', 'UOM', 'Expired_Info'];
+      const headers = ['Timestamp', 'Partner_ID', 'Partner_Name', 'Category', 'Cycle_Shift', 'SKU', 'Item_Name', 'Last_Stock', 'Inbound', 'Waste', 'Waste_Reason', 'Transfer_Out', 'Transfer_Dest', 'Counted_Stock', 'Usage', 'UOM', 'Expired_Info'];
       const lines = [headers.join(',')];
       rows.forEach(r => {
         lines.push([
@@ -3375,6 +3993,9 @@ container.innerHTML = pills.map(cat => {
           r.lastStock,
           r.inbound,
           r.waste || 0,
+          `"${r.wasteReason || '-'}"`,
+          r.transferOut || 0,
+          `"${r.transferTarget || '-'}"`,
           r.countedStock,
           r.usage,
           `"${r.baseUom}"`,
@@ -3412,8 +4033,9 @@ container.innerHTML = pills.map(cat => {
       }
       const dateTag = new Date().toISOString().slice(0, 10);
       let exportedFiles = 0;
+      const orderedHistory = sortHistoryByMasterOrder(db.history);
       db.categories.forEach(cat => {
-        const catRows = db.history.filter(h => h.categoryId === cat.id);
+        const catRows = orderedHistory.filter(h => h.categoryId === cat.id);
         if (catRows.length > 0) {
           const safeName = cat.name.replace(/[^a-zA-Z0-9_-]/g, '_');
           triggerCSVDownload(`PIChill_${safeName}_${dateTag}.csv`, buildHistoryCSVContent(catRows));
@@ -3713,6 +4335,8 @@ function jsonResponse_(obj) {
             localItem.schedules = [...new Set([...(localItem.schedules || []), ...(ri.schedules || [])])];
             localItem.inbound = Math.max(Number(localItem.inbound || 0), Number(ri.inbound || 0));
             localItem.waste = Math.max(Number(localItem.waste || 0), Number(ri.waste || 0));
+            localItem.transferOut = Math.max(Number(localItem.transferOut || 0), Number(ri.transferOut || 0));
+            if (ri.transferTarget && !localItem.transferTarget) localItem.transferTarget = ri.transferTarget;
             const remoteMeta = ri.countsMeta || {};
             Object.entries(ri.counts || {}).forEach(([k, val]) => {
               if (val === null || val === undefined) return;
@@ -4396,6 +5020,139 @@ function jsonResponse_(obj) {
     }
 
     ensureInstallableManifest();
+
+    /**
+     * 14. TRANSFER OUT (SISTER STORE) MODAL LOGIC
+     */
+    function openTransferOutModal(preselectItemId = null) {
+      if (db.items.length === 0) {
+        showToast('Belum ada master item');
+        return;
+      }
+      const sel = document.getElementById('transfer-item-select');
+      sel.innerHTML = db.items.map(i => `<option value="${i.id}">${i.sku ? `[${i.sku}] ` : ''}${i.name}</option>`).join('');
+      if (preselectItemId) sel.value = preselectItemId;
+
+      document.getElementById('transfer-qty-input').value = '';
+      document.getElementById('transfer-dest-input').value = '';
+      onTransferItemChange();
+      document.getElementById('transfer-out-modal').classList.remove('hidden');
+    }
+
+    function closeTransferOutModal() {
+      document.getElementById('transfer-out-modal').classList.add('hidden');
+    }
+
+    function onTransferItemChange() {
+      const itemId = document.getElementById('transfer-item-select').value;
+      const item = db.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      document.getElementById('transfer-existing-val').textContent = `${item.transferOut || 0} ${item.baseUom}`;
+      document.getElementById('transfer-laststock-val').textContent = `${item.lastStock || 0} ${item.baseUom}`;
+      if (item.transferTarget) {
+        document.getElementById('transfer-dest-input').value = item.transferTarget;
+      }
+
+      const uomSel = document.getElementById('transfer-uom-select');
+      uomSel.innerHTML = `<option value="1">${item.baseUom}</option>`;
+      if (item.packUom && Number(item.packRatio) > 1) {
+        uomSel.innerHTML += `<option value="${item.packRatio}">${item.packUom}</option>`;
+      }
+      updateTransferOutPreview();
+    }
+
+    function updateTransferOutPreview() {
+      const itemId = document.getElementById('transfer-item-select').value;
+      const item = db.items.find(i => i.id === itemId);
+      if (!item) return;
+      const qty = parseFloat(document.getElementById('transfer-qty-input').value) || 0;
+      const ratio = Number(document.getElementById('transfer-uom-select').value) || 1;
+      const totalBase = qty * ratio;
+      document.getElementById('transfer-converted-preview').textContent = `-${totalBase.toLocaleString('id-ID')} ${item.baseUom}`;
+    }
+
+    function saveTransferOutEntry() {
+      const itemId = document.getElementById('transfer-item-select').value;
+      const item = db.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const qty = parseFloat(document.getElementById('transfer-qty-input').value) || 0;
+      const ratio = Number(document.getElementById('transfer-uom-select').value) || 1;
+      const outBase = qty * ratio;
+      const dest = document.getElementById('transfer-dest-input').value.trim();
+      const mode = document.querySelector('input[name="transfer-mode"]:checked').value;
+
+      if (mode === 'ADD') {
+        item.transferOut = Number(item.transferOut || 0) + outBase;
+      } else {
+        item.transferOut = outBase;
+      }
+      if (dest) item.transferTarget = dest;
+
+      setFreshResetFlag(false);
+      saveDatabase();
+      closeTransferOutModal();
+      renderItemsList();
+      showToast(`Transfer Out ${item.name} tersimpan (-${outBase} ${item.baseUom}${dest ? ' → ' + dest : ''})`);
+
+      if (db.gsheetConfig && db.gsheetConfig.webAppUrl && db.gsheetConfig.autoPush) {
+        syncWithGoogleSheets('MERGE', true);
+      }
+    }
+
+    /**
+     * 15. ANDROID / PWA BACK GESTURE GUARD
+     */
+    (function initBackGestureGuard() {
+      if (!window.history || !window.history.pushState) return;
+      history.pushState({ pichillGuard: true }, '', location.href);
+
+      window.addEventListener('popstate', function () {
+        history.pushState({ pichillGuard: true }, '', location.href);
+
+        const modalsToClose = [
+          { id: 'inbound-numpad-sheet', closeFn: closeInboundNumpadSheet },
+          { id: 'count-modal', closeFn: closeCountModal },
+          { id: 'inbound-modal', closeFn: closeInboundModal },
+          { id: 'transfer-out-modal', closeFn: closeTransferOutModal },
+          { id: 'item-form-modal', closeFn: closeItemFormModal },
+          { id: 'category-modal', closeFn: closeCategoryModal },
+          { id: 'apps-script-modal', closeFn: closeAppsScriptGuideModal },
+          { id: 'rollover-modal', closeFn: closeRolloverConfirmModal },
+          { id: 'scanner-modal', closeFn: closeBarcodeScannerModal }
+        ];
+
+        for (const m of modalsToClose) {
+          const el = document.getElementById(m.id);
+          if (el && !el.classList.contains('hidden')) {
+            m.closeFn();
+            return;
+          }
+        }
+
+        const pinScreen = document.getElementById('pin-screen');
+        if (pinScreen && !pinScreen.classList.contains('hidden')) {
+          showToast('Aplikasi terkunci. Tutup tab browser bila ingin keluar.');
+          return;
+        }
+
+        const exitModal = document.getElementById('exit-confirm-modal');
+        if (exitModal) {
+          exitModal.classList.remove('hidden');
+        }
+      });
+    })();
+
+    function stayInAppFromBackGesture() {
+      const exitModal = document.getElementById('exit-confirm-modal');
+      if (exitModal) exitModal.classList.add('hidden');
+    }
+
+    function lockAppFromBackGesture() {
+      stayInAppFromBackGesture();
+      lockApp();
+    }
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
